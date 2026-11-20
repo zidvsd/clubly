@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import Link from "next/link"
 import { getManageStats, requireManager } from "@/lib/queries/manage"
 import { Button } from "@/components/ui/button"
@@ -9,7 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 
-export default async function ManageOverviewPage({
+async function ManageOverviewPageContent({
   params,
 }: {
   params: Promise<{ slug: string }>
@@ -53,5 +55,14 @@ export default async function ManageOverviewPage({
         ))}
       </div>
     </div>
+  )
+}
+
+// Session and DB reads happen inside the boundary so navigation stays instant.
+export default function ManageOverviewPage(props: React.ComponentProps<typeof ManageOverviewPageContent>) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ManageOverviewPageContent {...props} />
+    </Suspense>
   )
 }

@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import Link from "next/link"
 import { AnnouncementCard } from "@/components/cards/AnnouncementCard"
 import { ArrowRight } from "lucide-react"
@@ -14,7 +16,7 @@ import { OrganizationCard } from "@/components/cards/OrganizationCard"
 import { EventCard } from "@/components/cards/EventCard"
 import { format } from "date-fns"
 
-export default async function DashboardPage() {
+async function DashboardPageContent() {
   const session = await getServerSession()
   if (!session) {
     return null
@@ -132,5 +134,14 @@ export default async function DashboardPage() {
         )}
       </section>
     </div>
+  )
+}
+
+// Session and DB reads happen inside the boundary so navigation stays instant.
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <DashboardPageContent />
+    </Suspense>
   )
 }

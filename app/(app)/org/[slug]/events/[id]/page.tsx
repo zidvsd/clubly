@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import Link from "next/link"
 import Image from "next/image"
 import { notFound, redirect } from "next/navigation"
@@ -13,7 +15,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 
-export default async function EventPageRoute({
+async function EventPageRouteContent({
   params,
 }: {
   params: Promise<{ slug: string; id: string }>
@@ -175,5 +177,14 @@ function Attendees({ ev }: { ev: EventPage }) {
         </p>
       )}
     </section>
+  )
+}
+
+// Session and DB reads happen inside the boundary so navigation stays instant.
+export default function EventPageRoute(props: React.ComponentProps<typeof EventPageRouteContent>) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <EventPageRouteContent {...props} />
+    </Suspense>
   )
 }

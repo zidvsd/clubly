@@ -1,8 +1,10 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import { getManageMembers, requireManager } from "@/lib/queries/manage"
 import { can } from "@/lib/permission"
 import { MembersTable } from "@/components/manage/members-table"
 
-export default async function ManageMembersPage({
+async function ManageMembersPageContent({
   params,
 }: {
   params: Promise<{ slug: string }>
@@ -23,5 +25,14 @@ export default async function ManageMembersPage({
       </div>
       <MembersTable members={members} ownerId={org.ownerId} canManage={canManage} />
     </div>
+  )
+}
+
+// Session and DB reads happen inside the boundary so navigation stays instant.
+export default function ManageMembersPage(props: React.ComponentProps<typeof ManageMembersPageContent>) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ManageMembersPageContent {...props} />
+    </Suspense>
   )
 }

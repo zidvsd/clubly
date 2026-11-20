@@ -1,7 +1,9 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import { getPendingJoinRequests, requireManager } from "@/lib/queries/manage"
 import { RequestsList } from "@/components/manage/requests-list"
 
-export default async function ManageRequestsPage({
+async function ManageRequestsPageContent({
   params,
 }: {
   params: Promise<{ slug: string }>
@@ -22,5 +24,14 @@ export default async function ManageRequestsPage({
       </div>
       <RequestsList requests={requests} />
     </div>
+  )
+}
+
+// Session and DB reads happen inside the boundary so navigation stays instant.
+export default function ManageRequestsPage(props: React.ComponentProps<typeof ManageRequestsPageContent>) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ManageRequestsPageContent {...props} />
+    </Suspense>
   )
 }

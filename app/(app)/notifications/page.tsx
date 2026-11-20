@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { format, formatDistanceToNow, isToday, isTomorrow } from "date-fns"
@@ -21,7 +23,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 
-export default async function NotificationsPage() {
+async function NotificationsPageContent() {
   const session = await getServerSession()
   if (!session) redirect("/login")
   const items = await getNotifications(session.user.id)
@@ -182,4 +184,13 @@ function describe(n: Notification): {
             : format(n.at, "EEE h:mm a"),
       }
   }
+}
+
+// Session and DB reads happen inside the boundary so navigation stays instant.
+export default function NotificationsPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <NotificationsPageContent />
+    </Suspense>
+  )
 }

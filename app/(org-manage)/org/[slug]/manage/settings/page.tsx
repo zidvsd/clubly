@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import { redirect } from "next/navigation"
 import { requireManager } from "@/lib/queries/manage"
 import { can } from "@/lib/permission"
@@ -10,7 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 
-export default async function ManageSettingsPage({
+async function ManageSettingsPageContent({
   params,
 }: {
   params: Promise<{ slug: string }>
@@ -37,5 +39,14 @@ export default async function ManageSettingsPage({
         />
       </CardContent>
     </Card>
+  )
+}
+
+// Session and DB reads happen inside the boundary so navigation stays instant.
+export default function ManageSettingsPage(props: React.ComponentProps<typeof ManageSettingsPageContent>) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ManageSettingsPageContent {...props} />
+    </Suspense>
   )
 }

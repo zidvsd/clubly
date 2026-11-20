@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { format } from "date-fns"
@@ -25,7 +27,7 @@ const ROLE_LABEL = {
   member: "Member",
 } as const
 
-export default async function ProfilePage() {
+async function ProfilePageContent() {
   const session = await getServerSession()
   if (!session) redirect("/login")
   const [profile, orgs] = await Promise.all([
@@ -139,5 +141,14 @@ export default async function ProfilePage() {
         )}
       </section>
     </div>
+  )
+}
+
+// Session and DB reads happen inside the boundary so navigation stays instant.
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ProfilePageContent />
+    </Suspense>
   )
 }

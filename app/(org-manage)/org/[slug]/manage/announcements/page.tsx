@@ -1,9 +1,11 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import { getOrgAnnouncements } from "@/lib/queries"
 import { getManageEvents, requireManager } from "@/lib/queries/manage"
 import { can } from "@/lib/permission"
 import { AnnouncementsManager } from "@/components/manage/announcements-manager"
 
-export default async function ManageAnnouncementsPage({
+async function ManageAnnouncementsPageContent({
   params,
 }: {
   params: Promise<{ slug: string }>
@@ -23,5 +25,14 @@ export default async function ManageAnnouncementsPage({
       slug={slug}
       events={events.filter((e) => e.status !== "cancelled")}
     />
+  )
+}
+
+// Session and DB reads happen inside the boundary so navigation stays instant.
+export default function ManageAnnouncementsPage(props: React.ComponentProps<typeof ManageAnnouncementsPageContent>) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ManageAnnouncementsPageContent {...props} />
+    </Suspense>
   )
 }

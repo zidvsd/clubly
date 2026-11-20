@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import Link from "next/link"
 import { format } from "date-fns"
 import { ArrowRight, Compass, Users } from "lucide-react"
@@ -27,7 +29,7 @@ import {
 type Params = Record<string, string | string[] | undefined>
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ""
 
-export default async function DiscoverPage({
+async function DiscoverPageContent({
   searchParams,
 }: {
   searchParams: Promise<Params>
@@ -199,5 +201,14 @@ function OrgTile({ org, joined }: { org: OrganizationCard; joined: boolean }) {
         </p>
       </div>
     </Link>
+  )
+}
+
+// Session and DB reads happen inside the boundary so navigation stays instant.
+export default function DiscoverPage(props: React.ComponentProps<typeof DiscoverPageContent>) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <DiscoverPageContent {...props} />
+    </Suspense>
   )
 }
