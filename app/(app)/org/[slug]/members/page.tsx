@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -29,7 +30,7 @@ type SearchParams = { q?: string; limit?: string }
 const PAGE_SIZE = 20
 const MAX_LIMIT = 200
 
-export default async function PeoplePage({
+async function PeoplePageContent({
   params,
   searchParams,
 }: {
@@ -189,5 +190,14 @@ function MembersOnly({ name }: { name: string }) {
         Join {name} to see who's in it.
       </p>
     </div>
+  )
+}
+
+// params/searchParams are runtime data: await them inside the boundary.
+export default function PeoplePage(props: React.ComponentProps<typeof PeoplePageContent>) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PeoplePageContent {...props} />
+    </Suspense>
   )
 }
