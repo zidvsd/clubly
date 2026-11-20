@@ -21,6 +21,12 @@ import {
 } from "@/components/ui/sidebar"
 import type { UserOrganization } from "@/lib/types/organization"
 import Image from "next/image"
+const ROLE_LABEL = {
+  organization_admin: "Admin",
+  officer: "Officer",
+  member: "Member",
+} as const
+
 export function OrgSwitcher({
   userOrgs,
   activeOrg,
@@ -62,8 +68,8 @@ export function OrgSwitcher({
                   <span className="truncate font-medium">
                     {activeOrg.organization.name}
                   </span>
-                  <span className="truncate text-xs capitalize">
-                    {activeOrg.role}
+                  <span className="truncate text-xs">
+                    {ROLE_LABEL[activeOrg.role]}
                   </span>
                 </div>
 
@@ -84,7 +90,7 @@ export function OrgSwitcher({
               {userOrgs.map((uo) => (
                 <DropdownMenuItem
                   key={uo.organization.id}
-                  onClick={() => router.push(`/org/${uo.organization.slug}`)}
+                  onClick={() => router.push(`/org/${uo.organization.slug}/manage`)}
                   className="gap-2 p-2"
                 >
                   <div className="flex size-6 items-center justify-center overflow-hidden rounded-md border">

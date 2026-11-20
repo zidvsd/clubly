@@ -27,6 +27,17 @@ const DISCOVER_FILTERS = [
   { label: "Announcements", value: "announcements" },
 ]
 
+const SORT_ITEMS = [
+  { label: "Newest", value: "newest" },
+  { label: "Most members", value: "members" },
+]
+
+const RANGE_ITEMS = [
+  { label: "All upcoming", value: "all" },
+  { label: "This week", value: "week" },
+  { label: "This month", value: "month" },
+]
+
 type Profile = {
   avatarUrl: string | null
   displayName: string | null
@@ -41,11 +52,14 @@ export function DashboardNav({ profile }: { profile: Profile | null }) {
   const activeTab = searchParams.get("tab") ?? "all"
   const query = searchParams.get("q") ?? ""
 
-  function setParam(key: string, value: string) {
+  // Typing replaces the URL (no history entry per keystroke); filters push.
+  function setParam(key: string, value: string, replace = false) {
     const params = new URLSearchParams(searchParams.toString())
     if (value) params.set(key, value)
     else params.delete(key)
-    router.push(`/discover?${params.toString()}`)
+    const url = `/discover?${params.toString()}`
+    if (replace) router.replace(url)
+    else router.push(url)
   }
 
   return (
@@ -97,12 +111,13 @@ export function DashboardNav({ profile }: { profile: Profile | null }) {
 
       {/* Discover search + filters — only shown on /discover */}
       {isDiscover && (
-        <div className="container mx-auto space-y-3 border-t border-border/60 px-4 py-3 md:px-6">
+        <div className="container mx-auto flex flex-col gap-3 border-t border-border/60 px-4 py-3 md:px-6">
           <div className="relative max-w-xl">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               defaultValue={query}
-              onChange={(e) => setParam("q", e.target.value)}
+              onChange={(e) => setParam("q", e.target.value, true)}
+              aria-label="Search Discover"
               placeholder="Search organizations, events, announcements"
               className="pl-9"
             />
@@ -113,12 +128,11 @@ export function DashboardNav({ profile }: { profile: Profile | null }) {
               {DISCOVER_FILTERS.map((filter) => (
                 <Button
                   key={filter.value}
+                  size="sm"
+                  variant={activeTab === filter.value ? "default" : "outline"}
+                  aria-pressed={activeTab === filter.value}
                   onClick={() => setParam("tab", filter.value)}
-                  className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
-                    activeTab === filter.value
-                      ? "bg-primary font-medium text-white"
-                      : "border border-border text-muted-foreground hover:text-foreground"
-                  }`}
+                  className="rounded-full"
                 >
                   {filter.label}
                 </Button>
@@ -129,25 +143,19 @@ export function DashboardNav({ profile }: { profile: Profile | null }) {
             {activeTab === "orgs" && (
               <div className="hidden gap-2 md:flex">
                 <Select
-                  onValueChange={(v) => setParam("category", v as string)}
+                  items={SORT_ITEMS}
+                  value={searchParams.get("sort") ?? "newest"}
+                  onValueChange={(v) => setParam("sort", v as string)}
                 >
-                  <SelectTrigger className="h-8 w-35 text-sm">
-                    <SelectValue placeholder="Category" />
+                  <SelectTrigger className="h-8 w-40 text-sm" aria-label="Sort organizations">
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="academic">Academic</SelectItem>
-                    <SelectItem value="social">Social</SelectItem>
-                    <SelectItem value="sports">Sports</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select onValueChange={(v) => setParam("sort", v as string)}>
-                  <SelectTrigger className="h-8 w-35 text-sm">
-                    <SelectValue placeholder="Sort: Popular" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="popular">Popular</SelectItem>
-                    <SelectItem value="newest">Newest</SelectItem>
-                    <SelectItem value="members">Member count</SelectItem>
+                    {SORT_ITEMS.map((i) => (
+                      <SelectItem key={i.value} value={i.value}>
+                        {i.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -155,14 +163,20 @@ export function DashboardNav({ profile }: { profile: Profile | null }) {
 
             {activeTab === "events" && (
               <div className="hidden gap-2 md:flex">
-                <Select onValueChange={(v) => setParam("range", v as string)}>
-                  <SelectTrigger className="h-8 w-35 text-sm">
-                    <SelectValue placeholder="This month" />
+                <Select
+                  items={RANGE_ITEMS}
+                  value={searchParams.get("range") ?? "all"}
+                  onValueChange={(v) => setParam("range", v as string)}
+                >
+                  <SelectTrigger className="h-8 w-40 text-sm" aria-label="Event date range">
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="week">This week</SelectItem>
-                    <SelectItem value="month">This month</SelectItem>
-                    <SelectItem value="all">All upcoming</SelectItem>
+                    {RANGE_ITEMS.map((i) => (
+                      <SelectItem key={i.value} value={i.value}>
+                        {i.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

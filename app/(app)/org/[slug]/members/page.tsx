@@ -169,10 +169,13 @@ async function PeopleContent({
 
 function ShowMore({ href }: { href: string }) {
   return (
-    <Button variant="secondary" className="mt-3 w-full">
-      <Link href={href} scroll={false}>
-        Show more
-      </Link>
+    <Button
+      variant="secondary"
+      className="mt-3 w-full"
+      nativeButton={false}
+      render={<Link href={href} scroll={false} />}
+    >
+      Show more
     </Button>
   )
 }

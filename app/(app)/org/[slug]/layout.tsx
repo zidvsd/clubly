@@ -4,7 +4,16 @@ import { OrgTabs } from "@/components/ui/org-tabs"
 import { JoinOrManageButton } from "@/components/ui/join-manage-button"
 import { AvatarPlaceholder } from "@/components/ui/avatar-placeholder"
 import { getOrganizationBySlug, getViewerRole } from "@/lib/queries"
+import { hasPendingJoinRequest } from "@/lib/queries/manage"
 import Image from "next/image"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { initials } from "@/lib/utils"
+import {
+  canViewOrgContent,
+  isOfficerOrAbove,
+  isMember as isOrgMember,
+} from "@/lib/permission"
 export default async function OrgLayout({
   children,
   params,
@@ -20,11 +29,14 @@ export default async function OrgLayout({
   ])
   if (!org) notFound()
   const viewerRole = await getViewerRole(org.id, user?.id)
+  const hasPendingRequest =
+    !!user && !viewerRole && (await hasPendingJoinRequest(org.id, user.id))
 
-  const canManage =
-    viewerRole === "organization_admin" || viewerRole === "officer"
-
-  const isMember = viewerRole !== null
+  const canManage = isOfficerOrAbove(viewerRole)
+  const isMember = isOrgMember(viewerRole)
+  const previewMembers = canViewOrgContent(org.visibility, viewerRole)
+    ? org.previewMembers
+    : []
 
   return (
     <div className="flex w-full flex-col">
@@ -47,24 +59,19 @@ export default async function OrgLayout({
       <div className="container mx-auto px-4 pb-4 md:px-6">
         <div className="-mt-6 flex items-end justify-between">
           {/* Organization logo */}
-          <div className="relative size-18 overflow-hidden rounded-full bg-muted">
-            {org.logoUrl ? (
-              <Image
-                src={org.logoUrl}
-                alt={org.name}
-                width={48}
-                height={48}
-                className="size-18 object-cover"
-              />
-            ) : (
-              <span className="text-sm font-semibold text-primary">N/A</span>
-            )}
-          </div>
+          <Avatar className="size-18 border-4 border-background">
+            {org.logoUrl && <AvatarImage src={org.logoUrl} alt={org.name} />}
+            <AvatarFallback className="text-lg font-semibold text-primary">
+              {initials(org.name)}
+            </AvatarFallback>
+          </Avatar>
 
           {/* Join / Manage / Leave */}
           <div className="z-10 mt-4">
             <JoinOrManageButton
+              orgId={org.id}
               slug={org.slug}
+              hasPendingRequest={hasPendingRequest}
               canManage={canManage}
               isMember={isMember}
               joinPolicy={org.joinPolicy}
@@ -77,22 +84,20 @@ export default async function OrgLayout({
             {org.name}
           </h1>
 
-          <span className="bg-success text-success rounded-full px-2 py-0.5 text-[11px]">
+          <Badge variant="secondary">
             {org.visibility === "public"
               ? "Public"
               : org.visibility === "unlisted"
                 ? "Unlisted"
                 : "Private"}
-          </span>
+          </Badge>
         </div>
         {/* Description */}
         <p className="mt-1 text-sm text-muted-foreground">{org.description}</p>
         {/* Members */}
-        ```
-        {/* Members */}
         <div className="mt-2.5 flex items-center gap-2">
           <div className="flex -space-x-1.5">
-            {org.previewMembers.map((member) => (
+            {previewMembers.map((member) => (
               <div
                 key={member.id}
                 className="relative size-6 overflow-hidden rounded-full border-2 border-background"
@@ -112,7 +117,7 @@ export default async function OrgLayout({
             ))}
           </div>
           <span className="text-xs text-muted-foreground">
-            {org.memberCount} members
+            {org.memberCount} {org.memberCount === 1 ? "member" : "members"}
           </span>
         </div>
       </div>

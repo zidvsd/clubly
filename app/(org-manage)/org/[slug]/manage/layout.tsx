@@ -13,9 +13,14 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb"
-import { getServerSession } from "@/lib/auth/get-session"
-import { getUserOrganizations } from "@/lib/queries"
-import { redirect } from "next/navigation"
+import { requireManager } from "@/lib/queries/manage"
+import {
+  getOrganizationBySlug,
+  getUserOrganizations,
+  getViewerRole,
+} from "@/lib/queries"
+import { isOfficerOrAbove } from "@/lib/permission"
+import { notFound, redirect } from "next/navigation"
 export const instant = false
 export default function OrgLayout({
   children,
@@ -42,29 +47,20 @@ async function AuthenticatedOrgLayout({
   children: React.ReactNode
   params: Promise<{ slug: string }>
 }) {
-  const session = await getServerSession()
-
-  if (!session) {
-    redirect("/login")
-  }
-
   const { slug } = await params
-
-  const userOrgs = await getUserOrganizations(session.user.id)
-
-  if (userOrgs.length === 0) {
-    redirect("/onboarding")
-  }
+  const { viewer, org, role } = await requireManager(slug)
+  const userOrgs = await getUserOrganizations(viewer.id)
 
   return (
     <SidebarProvider>
       <AppSidebar
         userOrgs={userOrgs}
         activeSlug={slug}
+        role={role}
         user={{
-          name: session.user.name,
-          email: session.user.email,
-          avatar: session.user.image ?? "",
+          name: viewer.name,
+          email: viewer.email,
+          avatar: viewer.image ?? "",
         }}
       />
 
@@ -78,7 +74,7 @@ async function AuthenticatedOrgLayout({
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem>
-                  <BreadcrumbPage>Organization</BreadcrumbPage>
+                  <BreadcrumbPage>{org.name}</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>

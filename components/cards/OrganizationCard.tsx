@@ -3,7 +3,8 @@ import { Heart } from "lucide-react"
 import { UserOrganization } from "@/lib/types/organization"
 import { JoinOrManageButton } from "../ui/join-manage-button"
 import { Button } from "../ui/button"
-import Image from "next/image"
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
+import { isOfficerOrAbove } from "@/lib/permission.client"
 const ROLE_LABELS: Record<string, string> = {
   organization_admin: "Admin",
   officer: "Officer",
@@ -23,33 +24,27 @@ export function OrganizationCard({ item }: { item: UserOrganization }) {
 
   const roleLabel = ROLE_LABELS[role] ?? "Member"
 
-  const canManage = role === "organization_admin" || role === "officer"
+  const canManage = isOfficerOrAbove(role)
 
   return (
     <article className="w-full rounded-3xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
       {/* Top section */}
       <div className="mb-4 flex items-start justify-between">
         {/* Organization logo */}
-        <div className="relative size-12 overflow-hidden rounded-full bg-muted">
-          {organization.logoUrl ? (
-            <Image
-              src={organization.logoUrl}
-              alt={organization.name}
-              fill
-              className="object-cover"
-              sizes="48px"
-            />
-          ) : (
-            <span className="text-sm font-semibold text-primary">
-              {initials}
-            </span>
+        <Avatar className="size-12">
+          {organization.logoUrl && (
+            <AvatarImage src={organization.logoUrl} alt={organization.name} />
           )}
-        </div>
+          <AvatarFallback className="text-sm font-semibold text-primary">
+            {initials}
+          </AvatarFallback>
+        </Avatar>
 
         {/* Member count */}
         <div className="flex flex-col items-end justify-end">
           <span className="text-xs font-medium text-muted-foreground">
-            {organization.memberCount} members
+            {organization.memberCount}{" "}
+            {organization.memberCount === 1 ? "member" : "members"}
           </span>
           <span className="shrink-0 rounded-full bg-muted text-[10px] font-medium text-muted-foreground">
             {roleLabel}
@@ -82,13 +77,20 @@ export function OrganizationCard({ item }: { item: UserOrganization }) {
 
         {/* View */}
         <div className="flex flex-1 items-center justify-end gap-2">
-          <Button variant="outline" className="rounded-md text-foreground">
-            <Link href={`/org/${organization.slug}`}>View</Link>
+          <Button
+            variant="outline"
+            className="rounded-md text-foreground"
+            nativeButton={false}
+            render={<Link href={`/org/${organization.slug}`} />}
+          >
+            View
           </Button>
 
           {/* Manage / Leave */}
           <JoinOrManageButton
+            orgId={organization.id}
             slug={organization.slug}
+            hasPendingRequest={false}
             canManage={canManage}
             isMember={true}
             joinPolicy="open"

@@ -132,3 +132,15 @@ export function isOfficerOrAbove(role: OrgRoleOrNone): boolean {
 export function isMember(role: OrgRoleOrNone): boolean {
   return role !== null
 }
+
+/**
+ * Whether the viewer may see an org's member list and posts.
+ * Private orgs are members-only; public and unlisted orgs are open to anyone
+ * who reaches the page.
+ */
+export function canViewOrgContent(
+  visibility: "public" | "private" | "unlisted",
+  role: OrgRoleOrNone
+): boolean {
+  return visibility !== "private" || role !== null
+}

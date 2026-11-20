@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { format } from "date-fns"
 import { Calendar, Clock, MapPin } from "lucide-react"
 
@@ -67,18 +68,21 @@ export function AnnouncementDetailsCard({
   )
 }
 
-export function LinkedEventCard() {
+export function LinkedEventCard({ href }: { href: string }) {
   return (
-    <div className="mt-6 flex items-center gap-3 rounded-xl border border-border bg-muted/50 p-4">
+    <Link
+      href={href}
+      className="mt-6 flex items-center gap-3 rounded-xl border border-border bg-muted/50 p-4 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       <Calendar className="size-4 shrink-0 text-primary" />
 
       <div className="min-w-0">
         <p className="text-xs font-medium text-foreground">Linked event</p>
 
         <p className="mt-0.5 text-xs text-muted-foreground">
-          This announcement is connected to an event.
+          See details and RSVP
         </p>
       </div>
-    </div>
+    </Link>
   )
 }

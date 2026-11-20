@@ -70,7 +70,7 @@ export default async function DashboardPage() {
       <section className="mb-12">
         <div className="flex items-center justify-between">
           <h2 className="mb-3 text-sm font-medium text-muted-foreground">
-            Upcoming Events
+            Upcoming events
           </h2>
 
           <Link

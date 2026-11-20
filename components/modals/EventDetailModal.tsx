@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { useState } from "react"
 import { X, Maximize2, Minimize2, Calendar, MapPin } from "lucide-react"
 import type { EventCardData } from "../cards/EventCard"
@@ -84,8 +85,12 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
             )}
           </div>
 
-          <Button className="mt-6 w-full rounded-lg bg-primary py-2.5 text-sm font-medium text-primary-foreground">
-            Join event
+          <Button
+            className="mt-6 w-full"
+            nativeButton={false}
+            render={<Link href={`/org/${event.organizationSlug}/events/${event.id}`} />}
+          >
+            View event &amp; RSVP
           </Button>
 
           {event.description && (

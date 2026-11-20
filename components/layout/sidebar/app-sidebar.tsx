@@ -1,12 +1,11 @@
 "use client"
-import React from "react"
+import type React from "react"
 import {
   LayoutDashboard,
   Megaphone,
   CalendarDays,
   Users,
   UserPlus,
-  Shield,
   Settings,
 } from "lucide-react"
 import { NavMain } from "./nav-main"
@@ -19,11 +18,13 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { UserOrganization } from "@/lib/types/organization"
+import type { UserOrganization } from "@/lib/types/organization"
+import type { OrganizationRole } from "@/lib/db/schema/organization"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   userOrgs: UserOrganization[]
   activeSlug: string
+  role: OrganizationRole
   user: {
     name: string
     email: string
@@ -34,36 +35,24 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 export function AppSidebar({
   userOrgs,
   activeSlug,
+  role,
   user,
   ...props
 }: AppSidebarProps) {
   const activeOrg =
     userOrgs.find((o) => o.organization.slug === activeSlug) ?? userOrgs[0]
 
-  const navMain = React.useMemo(
-    () => [
-      { title: "Dashboard", url: `/org/${activeSlug}`, icon: LayoutDashboard },
-      {
-        title: "Announcements",
-        url: `/org/${activeSlug}/announcements`,
-        icon: Megaphone,
-      },
-      { title: "Events", url: `/org/${activeSlug}/events`, icon: CalendarDays },
-      { title: "Members", url: `/org/${activeSlug}/members`, icon: Users },
-      {
-        title: "Join Requests",
-        url: `/org/${activeSlug}/requests`,
-        icon: UserPlus,
-      },
-      {
-        title: "Roles & Permissions",
-        url: `/org/${activeSlug}/roles`,
-        icon: Shield,
-      },
-      { title: "Settings", url: `/org/${activeSlug}/settings`, icon: Settings },
-    ],
-    [activeSlug]
-  )
+  const base = `/org/${activeSlug}/manage`
+  const navMain = [
+    { title: "Overview", url: base, icon: LayoutDashboard, exact: true },
+    { title: "Announcements", url: `${base}/announcements`, icon: Megaphone },
+    { title: "Events", url: `${base}/events`, icon: CalendarDays },
+    { title: "Members", url: `${base}/members`, icon: Users },
+    { title: "Join Requests", url: `${base}/requests`, icon: UserPlus },
+    ...(role === "organization_admin"
+      ? [{ title: "Settings", url: `${base}/settings`, icon: Settings }]
+      : []),
+  ]
 
   return (
     <Sidebar collapsible="icon" {...props}>

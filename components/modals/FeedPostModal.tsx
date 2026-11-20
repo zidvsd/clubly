@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { X } from "lucide-react"
 
 import {
@@ -168,12 +169,27 @@ export function FeedPostModal({
                     </p>
                   )}
                 </div>
-                {!isAnnouncement && event && <EventDetailsCard event={event} />}
+                {!isAnnouncement && event && (
+                  <>
+                    <EventDetailsCard event={event} />
+                    <Button
+                      className="mt-4 w-full"
+                      nativeButton={false}
+                      render={<Link href={`/org/${event.organizationSlug}/events/${event.id}`} />}
+                    >
+                      View event &amp; RSVP
+                    </Button>
+                  </>
+                )}
 
                 {isAnnouncement && (
                   <AnnouncementDetailsCard announcement={post.data} />
                 )}
-                {isAnnouncement && post.data.eventId && <LinkedEventCard />}
+                {isAnnouncement && post.data.eventId && (
+                  <LinkedEventCard
+                    href={`/org/${post.data.organizationSlug}/events/${post.data.eventId}`}
+                  />
+                )}
                 {showActions && (
                   <FeedPostActions
                     liked={liked}

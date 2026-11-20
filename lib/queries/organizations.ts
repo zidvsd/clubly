@@ -44,7 +44,7 @@ async function getCachedUserOrganizations(
       memberCount: sql<number>`(
         select count(*)::int
         from organization_member
-        where organization_id = ${organizationMember.organizationId}
+        where organization_id = ${organization.id}
       )`,
     })
     .from(organizationMember)
