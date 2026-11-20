@@ -157,7 +157,7 @@ export function AnnouncementsManager({
         open={editing !== undefined}
         onOpenChange={(open) => !open && setEditing(undefined)}
       >
-        <DialogContent>
+        <DialogContent className="sm:max-w-lg">
           {editing !== undefined && (
             <form
               key={editing?.id ?? "new"}

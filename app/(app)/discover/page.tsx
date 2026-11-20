@@ -1,5 +1,4 @@
 import Link from "next/link"
-import Image from "next/image"
 import { format } from "date-fns"
 import { ArrowRight, Compass, Users } from "lucide-react"
 import { getServerSession } from "@/lib/auth/get-session"
@@ -13,6 +12,7 @@ import type { OrganizationCard } from "@/lib/types/organization"
 import { initials } from "@/lib/utils"
 import { EventCard } from "@/components/cards/EventCard"
 import { AnnouncementCard } from "@/components/cards/AnnouncementCard"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -175,13 +175,13 @@ function OrgTile({ org, joined }: { org: OrganizationCard; joined: boolean }) {
       href={`/org/${org.slug}`}
       className="group outline-none focus-visible:ring-3 focus-visible:ring-ring/50 flex gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-muted/40"
     >
-      <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10 text-sm font-semibold text-primary">
-        {org.logoUrl ? (
-          <Image src={org.logoUrl} alt="" fill sizes="48px" className="object-cover" />
-        ) : (
-          initials(org.name)
-        )}
-      </div>
+      {/* Avatar falls back to initials when the logo fails to load. */}
+      <Avatar className="size-12 rounded-xl after:rounded-xl">
+        {org.logoUrl && <AvatarImage src={org.logoUrl} alt="" className="rounded-xl" />}
+        <AvatarFallback className="rounded-xl bg-primary/10 text-sm font-semibold text-primary">
+          {initials(org.name)}
+        </AvatarFallback>
+      </Avatar>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <p className="truncate font-medium group-hover:underline group-hover:underline-offset-4">

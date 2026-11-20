@@ -174,7 +174,7 @@ export function EventsManager({
         open={editing !== undefined}
         onOpenChange={(open) => !open && setEditing(undefined)}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           {editing !== undefined && (
             <EventForm
               orgId={orgId}
@@ -357,8 +357,8 @@ function EventForm({
       </FieldGroup>
       <DialogFooter>
         <Button type="submit" disabled={pending || uploading}>
-          {pending && <Spinner data-icon="inline-start" />}
-          {event ? "Save changes" : "Create event"}
+          {(pending || uploading) && <Spinner data-icon="inline-start" />}
+          {uploading ? "Uploading…" : event ? "Save changes" : "Create event"}
         </Button>
       </DialogFooter>
     </form>

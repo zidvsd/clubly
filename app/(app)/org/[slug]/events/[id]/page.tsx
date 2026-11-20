@@ -6,7 +6,7 @@ import { CalendarDays, Clock, MapPin, Pencil, TriangleAlert } from "lucide-react
 import { getCurrentUser } from "@/lib/auth/get-session"
 import { getEventPage, type EventPage } from "@/lib/queries/events"
 import { initials } from "@/lib/utils"
-import { RsvpControl } from "@/components/events/rsvp-control"
+import { RsvpPanel } from "@/components/events/rsvp-control"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -99,30 +99,31 @@ export default async function EventPageRoute({
         </div>
       </header>
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-medium">
-            {ev.isPast ? "This event has ended" : canRsvp ? "Are you going?" : "RSVPs are closed"}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            <span className="text-data">{ev.going}</span> going ·{" "}
-            <span className="text-data">{ev.interested}</span> interested
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {canRsvp && <RsvpControl eventId={ev.id} status={ev.viewerRsvp} />}
-          {ev.isOfficer && (
-            <Button
-              variant="ghost"
-              nativeButton={false}
-              render={<Link href={`/org/${ev.organizationSlug}/manage/events`} />}
-            >
-              <Pencil data-icon="inline-start" />
-              Edit
-            </Button>
-          )}
-        </div>
-      </section>
+      <RsvpPanel
+        eventId={ev.id}
+        status={ev.viewerRsvp}
+        going={ev.going}
+        interested={ev.interested}
+        open={canRsvp}
+        closedLabel={
+          ev.status === "draft"
+            ? "RSVPs open once this event is published"
+            : ev.isPast
+              ? "This event has ended"
+              : "RSVPs are closed"
+        }
+      >
+        {ev.isOfficer && (
+          <Button
+            variant="ghost"
+            nativeButton={false}
+            render={<Link href={`/org/${ev.organizationSlug}/manage/events`} />}
+          >
+            <Pencil data-icon="inline-start" />
+            Edit
+          </Button>
+        )}
+      </RsvpPanel>
 
       {ev.description && (
         <section>
