@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import { notFound } from "next/navigation"
 import { getCurrentUser } from "@/lib/auth/get-session"
 import { OrgTabs } from "@/components/ui/org-tabs"
@@ -14,7 +16,7 @@ import {
   isOfficerOrAbove,
   isMember as isOrgMember,
 } from "@/lib/permission"
-export default async function OrgLayout({
+async function OrgLayoutContent({
   children,
   params,
 }: {
@@ -132,5 +134,15 @@ export default async function OrgLayout({
       {/* Page content */}
       <div className="container mx-auto px-4 py-4 md:px-6">{children}</div>
     </div>
+  )
+}
+
+// The header needs the session (Join/Manage, member preview), so the whole
+// layout streams inside the boundary; pages keep their own nested Suspense.
+export default function OrgLayout(props: React.ComponentProps<typeof OrgLayoutContent>) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <OrgLayoutContent {...props} />
+    </Suspense>
   )
 }
