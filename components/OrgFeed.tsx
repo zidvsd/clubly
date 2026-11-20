@@ -4,17 +4,15 @@ import { formatDistanceToNow, format } from "date-fns"
 import {
   Megaphone,
   Calendar,
-  MoreHorizontal,
   MapPin,
   Clock,
-  Users,
 } from "lucide-react"
 import type { OrgMember, OrgEvent, UserAnnouncement } from "@/lib/queries"
 import { useState } from "react"
 import { FeedPostModal } from "./modals/FeedPostModal"
 import { FeedItem } from "@/lib/types/feed"
 import Image from "next/image"
-import { Button } from "@base-ui/react"
+import Link from "next/link"
 // ---------------------------------------------------------------------------
 // Unified feed item type
 // ---------------------------------------------------------------------------
@@ -46,7 +44,7 @@ export function OrgFeed({ announcements, events, org, members }: OrgFeedProps) {
     <>
       <div className="mx-auto">
         <div className="flex gap-6 lg:gap-8">
-          <div className="min-w-0 flex-1 space-y-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
             {feed.length === 0 ? (
               <EmptyFeed />
             ) : (
@@ -54,7 +52,8 @@ export function OrgFeed({ announcements, events, org, members }: OrgFeedProps) {
                 item.kind === "announcement" ? (
                   <div
                     key={`a-${item.data.id}`}
-                    role="Button"
+                    role="button"
+                    aria-haspopup="dialog"
                     tabIndex={0}
                     onClick={() => setSelectedPost(item)}
                     onKeyDown={(event) => {
@@ -63,14 +62,15 @@ export function OrgFeed({ announcements, events, org, members }: OrgFeedProps) {
                         setSelectedPost(item)
                       }
                     }}
-                    className="cursor-pointer"
+                    className="cursor-pointer rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     <AnnouncementCard post={item.data} />
                   </div>
                 ) : (
                   <div
                     key={`e-${item.data.id}`}
-                    role="Button"
+                    role="button"
+                    aria-haspopup="dialog"
                     tabIndex={0}
                     onClick={() => setSelectedPost(item)}
                     onKeyDown={(event) => {
@@ -79,7 +79,7 @@ export function OrgFeed({ announcements, events, org, members }: OrgFeedProps) {
                         setSelectedPost(item)
                       }
                     }}
-                    className="cursor-pointer"
+                    className="cursor-pointer rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     <EventCard ev={item.data} />
                   </div>
@@ -89,8 +89,7 @@ export function OrgFeed({ announcements, events, org, members }: OrgFeedProps) {
           </div>
 
           <aside className="hidden w-64 shrink-0 lg:block xl:w-72">
-            <div className="sticky top-28 space-y-4">
-              <AboutCard org={org} />
+            <div className="sticky top-28 flex flex-col gap-4">
               <UpcomingCard events={upcomingEvents} />
               <MembersCard members={members} />
             </div>
@@ -137,8 +136,8 @@ const ROLE_LABELS: Record<string, string> = {
 }
 
 const ROLE_COLORS: Record<string, string> = {
-  organization_admin: "text-sunbeam",
-  officer: "text-violet",
+  organization_admin: "text-sunbeam-ink",
+  officer: "text-primary",
   member: "text-muted-foreground",
 }
 
@@ -147,7 +146,7 @@ const ROLE_COLORS: Record<string, string> = {
 // ---------------------------------------------------------------------------
 function AnnouncementCard({ post }: { post: UserAnnouncement }) {
   return (
-    <article className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm transition-colors">
+    <article className="rounded-xl border border-border bg-card p-5 text-card-foreground transition-colors duration-150 hover:border-input">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -156,11 +155,8 @@ function AnnouncementCard({ post }: { post: UserAnnouncement }) {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-foreground">
+              <span className="text-sm font-medium text-foreground">
                 Announcement
-              </span>
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
-                {post.organizationName}
               </span>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -170,14 +166,11 @@ function AnnouncementCard({ post }: { post: UserAnnouncement }) {
             </p>
           </div>
         </div>
-        <Button className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
-          <MoreHorizontal className="size-4" />
-        </Button>
       </div>
 
       {/* Body */}
       <div className="mt-4">
-        <h3 className="text-base font-semibold text-foreground">
+        <h3 className="text-lg leading-snug font-semibold tracking-tight text-foreground">
           {post.title}
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -189,20 +182,23 @@ function AnnouncementCard({ post }: { post: UserAnnouncement }) {
       <div className="mt-4 flex flex-wrap gap-3">
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Clock className="size-3.5 shrink-0" />
-          <span>
-            {format(new Date(post.createdAt), "MMM d, yyyy · h:mm a")}
-          </span>
+          <time dateTime={new Date(post.createdAt).toISOString()}>
+            {format(new Date(post.createdAt), "MMM d, yyyy, h:mm a")}
+          </time>
         </div>
       </div>
 
       {/* Linked event badge */}
       {post.eventId && (
-        <div className="mt-4 flex items-center gap-2 rounded-lg border border-border bg-muted px-3 py-2">
-          <Calendar className="size-3.5 shrink-0 text-muted-foreground" />
-          <span className="text-xs text-muted-foreground">
-            Linked to an event
-          </span>
-        </div>
+        <Link
+          href={`/org/${post.organizationSlug}/events/${post.eventId}`}
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+          className="mt-4 flex w-fit items-center gap-2 rounded-lg border border-border bg-muted px-3 py-2 text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <Calendar className="size-3.5 shrink-0" />
+          View linked event
+        </Link>
       )}
     </article>
   )
@@ -212,7 +208,7 @@ function EventCard({ ev }: { ev: OrgEvent }) {
   const end = ev.endsAt ? new Date(ev.endsAt) : null
 
   return (
-    <article className="overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm transition-colors">
+    <article className="overflow-hidden rounded-xl border border-border bg-card text-card-foreground transition-colors duration-150 hover:border-input">
       {ev.thumbnailUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <div className="relative h-44 w-full">
@@ -229,16 +225,13 @@ function EventCard({ ev }: { ev: OrgEvent }) {
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-violet/10">
-              <Calendar className="size-4 text-violet" />
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sunbeam/15">
+              <Calendar className="size-4 text-sunbeam-ink" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-foreground">
+                <span className="text-sm font-medium text-foreground">
                   Event
-                </span>
-                <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
-                  {ev.organizationName}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -248,14 +241,11 @@ function EventCard({ ev }: { ev: OrgEvent }) {
               </p>
             </div>
           </div>
-          <Button className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
-            <MoreHorizontal className="size-4" />
-          </Button>
         </div>
 
         {/* Body */}
         <div className="mt-4">
-          <h3 className="text-base font-semibold text-foreground">
+          <h3 className="text-lg leading-snug font-semibold tracking-tight text-foreground">
             {ev.title}
           </h3>
           {ev.description && (
@@ -270,8 +260,8 @@ function EventCard({ ev }: { ev: OrgEvent }) {
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Clock className="size-3.5 shrink-0" />
             <span>
-              {format(start, "MMM d, yyyy · h:mm a")}
-              {end && ` → ${format(end, "h:mm a")}`}
+              {format(start, "EEE, MMM d, h:mm a")}
+              {end && ` – ${format(end, "h:mm a")}`}
             </span>
           </div>
           {ev.location && (
@@ -292,15 +282,15 @@ function EventCard({ ev }: { ev: OrgEvent }) {
 
 function EmptyFeed() {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-20 text-center">
-      <div className="flex size-12 items-center justify-center rounded-full bg-muted">
-        <Megaphone className="size-5 text-muted-foreground" />
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-16 text-center">
+      <div className="flex size-12 items-center justify-center rounded-full bg-accent">
+        <Megaphone className="size-5 text-primary" />
       </div>
-      <p className="mt-3 text-sm font-medium text-foreground">
+      <p className="mt-4 text-base font-medium text-foreground">
         Nothing posted yet
       </p>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Announcements and events will appear here.
+      <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+        Announcements and events from this organization will show up here.
       </p>
     </div>
   )
@@ -310,68 +300,49 @@ function EmptyFeed() {
 // Sidebar widgets
 // ---------------------------------------------------------------------------
 
-function AboutCard({ org }: { org: OrgFeedProps["org"] }) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-      <h2 className="text-xs font-semibold tracking-widest text-foreground uppercase">
-        About
-      </h2>
-      {org.description && (
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {org.description}
-        </p>
-      )}
-      <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-        <Users className="size-3.5 shrink-0" />
-        <span>{org.memberCount} members</span>
-      </div>
-    </div>
-  )
-}
-
 function UpcomingCard({ events }: { events: OrgEvent[] }) {
   if (events.length === 0) return null
   return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-      <h2 className="text-xs font-semibold tracking-widest text-foreground uppercase">
+    <section className="rounded-xl border border-border bg-card p-4">
+      <h2 className="text-sm font-semibold text-foreground">
         Upcoming
       </h2>
-      <div className="mt-3 space-y-3">
+      <ul className="mt-3 flex flex-col gap-3">
         {events.map((ev) => (
-          <div key={ev.id} className="flex gap-3">
+          <li key={ev.id} className="flex gap-3">
             {/* Date block */}
-            <div className="flex w-10 shrink-0 flex-col items-center justify-center rounded-md bg-primary/10 py-1.5 text-center">
-              <span className="text-[9px] font-semibold text-primary uppercase">
+            <div className="flex w-10 shrink-0 flex-col items-center justify-center rounded-md bg-sunbeam/15 py-1.5 text-center">
+              <span className="text-[10px] font-medium text-sunbeam-ink">
                 {format(new Date(ev.startsAt), "MMM")}
               </span>
-              <span className="text-sm leading-none font-bold text-primary">
+              <span className="text-data text-sm leading-none font-semibold text-foreground">
                 {format(new Date(ev.startsAt), "d")}
               </span>
             </div>
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-foreground">
+              <p className="truncate text-sm font-medium text-foreground">
                 {ev.title}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">
                 {format(new Date(ev.startsAt), "h:mm a")}
                 {ev.location && ` · ${ev.location}`}
               </p>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   )
 }
 
 function MembersCard({ members }: { members: OrgMember[] }) {
   if (members.length === 0) return null
   return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-      <h2 className="text-xs font-semibold tracking-widest text-foreground uppercase">
+    <section className="rounded-xl border border-border bg-card p-4">
+      <h2 className="text-sm font-semibold text-foreground">
         Members
       </h2>
-      <div className="mt-3 space-y-2.5">
+      <ul className="mt-3 flex flex-col gap-2.5">
         {members.map((m) => {
           const initials = (m.displayName ?? "?")
             .split(" ")
@@ -381,7 +352,7 @@ function MembersCard({ members }: { members: OrgMember[] }) {
             .toUpperCase()
 
           return (
-            <div key={m.id} className="flex items-center gap-2.5">
+            <li key={m.id} className="flex items-center gap-2.5">
               {/* Avatar */}
               <div className="relative shrink-0">
                 {m.avatarUrl ? (
@@ -402,24 +373,24 @@ function MembersCard({ members }: { members: OrgMember[] }) {
 
               {/* Name + role */}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-medium text-foreground">
+                <p className="truncate text-sm text-foreground">
                   {m.displayName ?? "Unknown"}
                 </p>
               </div>
 
               {/* Role badge */}
               <span
-                className={`shrink-0 text-[10px] font-medium ${
+                className={`shrink-0 text-xs font-medium ${
                   ROLE_COLORS[m.role] ?? "text-muted-foreground"
                 }`}
               >
                 {ROLE_LABELS[m.role] ?? m.role}
               </span>
-            </div>
+            </li>
           )
         })}
-      </div>
-    </div>
+      </ul>
+    </section>
   )
 }
 // ---------------------------------------------------------------------------

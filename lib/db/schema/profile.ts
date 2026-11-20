@@ -21,7 +21,7 @@ export const profile = pgTable("profile", {
     .$onUpdate(() => new Date())
     .notNull(),
   onboardingCompleted: boolean("onboarding_completed").default(false).notNull(),
-})
+}).enableRLS()
 
 export const profileRelations = relations(profile, ({ one }) => ({
   user: one(user, {

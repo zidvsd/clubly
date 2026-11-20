@@ -1,46 +1,30 @@
-import { ArrowUpRightIcon, CalendarX } from "lucide-react"
+import { CalendarDays } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import Link from "next/link"
+
+/** Quiet secondary state: events follow from memberships, so no CTA here. */
 export function EmptyEvent() {
   return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <CalendarX />
+    <Empty className="items-start border border-dashed p-5 text-left md:p-5">
+      <EmptyHeader className="max-w-none flex-row items-center gap-3 text-left">
+        <EmptyMedia variant="icon" className="mb-0 bg-sunbeam/15 text-sunbeam-ink">
+          <CalendarDays />
         </EmptyMedia>
-        <EmptyTitle>No Events Yet</EmptyTitle>
-        <EmptyDescription>
-          No upcoming events yet. Join more organizations to see their events or
-          suggest an event to be added.
-        </EmptyDescription>
+        <div className="flex flex-col gap-0.5">
+          <EmptyTitle className="text-sm font-medium">
+            No upcoming events
+          </EmptyTitle>
+          <EmptyDescription className="text-sm">
+            Events from organizations you join will show up here.
+          </EmptyDescription>
+        </div>
       </EmptyHeader>
-      <EmptyContent className="flex-row justify-center gap-2">
-        <Link href={"/discover?tab=events"}>
-          <Button>Join Org</Button>
-        </Link>
-
-        <Button variant="outline">Suggest Events</Button>
-      </EmptyContent>
-      <Button
-        variant="link"
-        className="text-muted-foreground"
-        size="sm"
-        nativeButton={false}
-        render={
-          <a href="#">
-            Learn More <ArrowUpRightIcon />
-          </a>
-        }
-      />
     </Empty>
   )
 }

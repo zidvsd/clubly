@@ -1,0 +1,22 @@
+{
+  "0": "events-manager.tsx",
+  "1": "auth/auth.ts",
+  "2": "cn",
+  "4": "@supabase/supabase-js",
+  "5": "next",
+  "6": "permission.ts",
+  "8": "lucide-react",
+  "9": "schema/auth.ts",
+  "12": "organizations.ts",
+  "15": "org.ts",
+  "16": "org.ts",
+  "17": "manage.ts",
+  "19": "types/organization.ts",
+  "20": "sonner.tsx",
+  "21": "seed-demo.mjs",
+  "22": "Lanes",
+  "24": "profile-onboarding.ts",
+  "25": "types/profile.ts",
+  "33": "react",
+  "36": "permission.client.ts"
+}

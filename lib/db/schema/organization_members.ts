@@ -43,7 +43,7 @@ export const organizationMember = pgTable(
       table.organizationId
     ),
   ]
-)
+).enableRLS()
 export const organizationMemberRelations = relations(
   organizationMember,
   ({ one }) => ({

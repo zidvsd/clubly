@@ -48,10 +48,13 @@ corporate.
   content, RSVP to events, browse the cross-org **Feed**, like/comment/share,
   and maintain a basic profile.
 
-**Enforce roles at the Supabase RLS layer, not just in UI conditionals.** Any
-new table needs an RLS policy keyed off org membership + role before it ships.
-Frontend role checks are a UX nicety, not a security boundary — don't write
-code that assumes otherwise.
+**Enforce roles in server actions, not just in UI conditionals.** The app
+queries Postgres through Drizzle over a direct connection, which bypasses
+Supabase RLS, so the security boundary is the server: every mutation in
+`app/actions/` calls `requireOrgPermission()` (`lib/permission.ts`) and looks
+up a row's real `organization_id` from the DB instead of trusting a
+client-supplied one. Keep `DATABASE_URL` server-only. Frontend role checks are
+a UX nicety, not a security boundary.
 
 **Explicit non-goal: no member-to-member chat.** Don't suggest or scaffold
 DMs/messaging between members, even when adjacent code (comments, the Feed)
@@ -73,27 +76,34 @@ silently.
 
 ## Design tokens (`globals.css`)
 
-Brand palette, exposed as both semantic tokens and raw brand colors:
+Every color comes from the penguin logo. Neutrals are tinted toward the
+indigo hue (278), so don't mix in Tailwind's raw `gray-*`, `zinc-*` or `slate-*`.
 
-| Token                | Role                                                             |
-| -------------------- | ---------------------------------------------------------------- |
-| `--primary` (Indigo) | primary actions, links                                           |
-| `--sunbeam`          | sparing "pop" accent — badges, highlights, never body text       |
-| `--sky`              | secondary accent, event/calendar-related UI                      |
-| `--violet`           | gradient partner to primary                                      |
-| `--charcoal`         | fixed dark surface (e.g. CTA bands), not tied to light/dark mode |
-| `--mist`             | soft off-white surface / muted backgrounds                       |
+| Token                         | Role                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `primary` (indigo, the tile)  | primary actions, links, selected/current state, focus. Not decoration.   |
+| `sunbeam` (amber, the beak)   | the one warm accent: events, admin role, "new". Fills only.              |
+| `sunbeam-ink`                 | amber for text/icons; plain `sunbeam` fails contrast on light surfaces  |
+| `accent`                      | hover/selected wash (a whisper of indigo)                                |
+| `success` / `warning` / `info` / `destructive` | status vocabulary, each with a `-foreground` pair       |
+
+Category colors are fixed: **announcements use `primary`, events use
+`sunbeam`**. Roles: admin uses `sunbeam-ink`, officer uses `primary`, member
+uses `muted-foreground`.
+
+Don'ts: no gradient text, gradient buttons or gradient borders; no blurred
+glow blobs; no uppercase tracked-out labels above headings. Emphasis comes
+from size, weight, or a solid `text-primary`.
 
 Helper classes already defined — use these instead of re-deriving them:
 
-- `.section-padding` / `.section-padding-sm` — responsive vertical rhythm
-- `.bg-gradient-brand` / `.text-gradient-brand` — hero/CTA only, never on
-  body copy or dense data tables
-- `.surface-card` — Apple-style elevated card (soft shadow, no border)
-- `.surface-glass` — frosted sticky nav
-- `.badge-sunbeam` — notification/new badges, use once per view, not per item
-- `.focus-ring` — consistent keyboard focus state
-- `.text-data` — monospace/tabular styling for timestamps, codes, counts
+- `.section-padding` / `.section-padding-sm` — marketing-page vertical rhythm only
+- `.surface-card` — raised card (offset shadow, no border)
+- `.surface-glass` — sticky header that content scrolls under; nowhere else
+- `.text-data` — tabular numerals for counts, dates, codes
+
+The `shadow-*` scale is redefined as ink-tinted offset shadows, and
+`ease-out-quart` / `ease-out-expo` are available as easing utilities.
 
 Exception: per-organization **theme previews** (the org's own custom colors)
 intentionally use literal hex values, since they represent a user's choice,
@@ -119,5 +129,5 @@ not app chrome. Don't "fix" those into brand tokens.
 - Don't reintroduce Facebook/Messenger/Google Forms/Excel-style patterns as
   "integrations" without discussion — replacing them is the whole point.
 - Don't add member-to-member chat or direct messaging.
-- Don't put role/permission checks only on the frontend.
+- Don't put role/permission checks only on the frontend — every server action checks `requireOrgPermission()`.
 - Don't invent a "share" implementation without flagging the open decision above.

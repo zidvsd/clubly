@@ -20,8 +20,8 @@ export function FeedPostHeader({
         className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
           isAnnouncement
             ? "bg-primary/10 text-primary"
-            : "bg-violet-500/10 text-violet-500"
-        } `}
+            : "bg-sunbeam/15 text-sunbeam-ink"
+        }`}
       >
         {isAnnouncement ? (
           <Megaphone className="size-5" />

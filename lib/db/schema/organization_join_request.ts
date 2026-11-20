@@ -1,6 +1,12 @@
 import { pgEnum } from "drizzle-orm/pg-core"
-import { pgTable, text, timestamp, index, unique } from "drizzle-orm/pg-core"
-import { relations } from "drizzle-orm"
+import {
+  pgTable,
+  text,
+  timestamp,
+  index,
+  uniqueIndex,
+} from "drizzle-orm/pg-core"
+import { relations, sql } from "drizzle-orm"
 import { user } from "./auth"
 import { organization } from "./organization"
 
@@ -45,17 +51,19 @@ export const organizationJoinRequest = pgTable(
   },
   (table) => [
     index("organization_join_request_userId_idx").on(table.userId),
-    index("organization_join_request_organizationId_idx").on(
-      table.organizationId
+    // admin review queue: pending requests for an org, oldest first
+    index("organization_join_request_org_status_created_at_idx").on(
+      table.organizationId,
+      table.status,
+      table.createdAt
     ),
-    index("organization_join_request_status_idx").on(table.status),
-    // a user shouldn't be able to spam multiple pending requests to the same org
-    unique("organization_join_request_user_org_unique").on(
-      table.userId,
-      table.organizationId
-    ),
+    index("organization_join_request_reviewedById_idx").on(table.reviewedById),
+    // one pending request per user/org; history of rejected requests is kept
+    uniqueIndex("organization_join_request_user_org_pending_unique")
+      .on(table.userId, table.organizationId)
+      .where(sql`${table.status} = 'pending'`),
   ]
-)
+).enableRLS()
 
 export const organizationJoinRequestRelations = relations(
   organizationJoinRequest,

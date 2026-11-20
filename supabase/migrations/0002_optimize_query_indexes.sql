@@ -1,3 +1,6 @@
+ALTER TYPE "public"."organization_join_policy" RENAME VALUE 'approval' TO 'approval_required';--> statement-breakpoint
+ALTER TABLE "organization" ALTER COLUMN "join_policy" SET DEFAULT 'approval_required';--> statement-breakpoint
+ALTER TABLE "organization" ADD COLUMN "header_url" text;--> statement-breakpoint
 DROP INDEX "profile_userId_idx";--> statement-breakpoint
 DROP INDEX "organization_slug_idx";--> statement-breakpoint
 DROP INDEX "organization_member_organizationId_idx";--> statement-breakpoint

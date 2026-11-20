@@ -8,10 +8,8 @@ export async function GET() {
 
   const { error: userError } = await supabase.from("user").select("id").limit(1)
   if (userError) {
-    return NextResponse.json(
-      { status: "error", error: userError.message },
-      { status: 500 }
-    )
+    console.error("Health check read failed", userError)
+    return NextResponse.json({ status: "error" }, { status: 500 })
   }
 
   const { error: healthCheckError } = await supabase
@@ -21,10 +19,8 @@ export async function GET() {
     })
 
   if (healthCheckError) {
-    return NextResponse.json(
-      { status: "error", error: healthCheckError.message },
-      { status: 500 }
-    )
+    console.error("Health check write failed", healthCheckError)
+    return NextResponse.json({ status: "error" }, { status: 500 })
   }
 
   return NextResponse.json({ status: "ok" })

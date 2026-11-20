@@ -5,32 +5,32 @@ const ORGS = [
   {
     name: "Computer Society",
     tag: "Tech · 1,248 members",
-    theme: "from-indigo-500 to-violet-500",
+    color: "oklch(0.46 0.18 278)",
   },
   {
     name: "Engineering Club",
     tag: "Engineering · 812 members",
-    theme: "from-sky-500 to-cyan-500",
+    color: "oklch(0.55 0.12 230)",
   },
   {
     name: "Photography Club",
     tag: "Arts · 486 members",
-    theme: "from-amber-400 to-rose-500",
+    color: "oklch(0.72 0.15 60)",
   },
   {
     name: "Robotics Club",
     tag: "Tech · 340 members",
-    theme: "from-emerald-500 to-teal-500",
+    color: "oklch(0.55 0.12 165)",
   },
   {
     name: "Debate League",
     tag: "Humanities · 220 members",
-    theme: "from-rose-500 to-pink-500",
+    color: "oklch(0.55 0.17 15)",
   },
   {
     name: "Student Council",
     tag: "Governance · 96 members",
-    theme: "from-slate-700 to-slate-900",
+    color: "oklch(0.3 0.03 278)",
   },
 ] as const
 
@@ -39,10 +39,7 @@ export function Discovery() {
     <section id="discover" className="section-padding mx-auto max-w-7xl px-6">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <span className="text-xs font-medium tracking-widest text-primary uppercase">
-            Discover
-          </span>
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
+          <h2 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
             Find organizations on your campus.
           </h2>
         </div>
@@ -58,12 +55,13 @@ export function Discovery() {
         {ORGS.map((org) => (
           <div
             key={org.name}
-            className="group overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-shadow hover:shadow-lg"
+            className="group overflow-hidden rounded-3xl border border-border bg-card transition-shadow duration-200 hover:shadow-md"
           >
-            <div className={`h-24 bg-linear-to-br ${org.theme}`} />
+            <div className="h-24" style={{ background: org.color }} />
             <div className="relative px-6 pb-6">
               <div
-                className={`relative -mt-8 mb-4 flex size-16 items-center justify-center rounded-2xl border-4 border-card bg-linear-to-br ${org.theme} text-lg font-bold text-white shadow-md`}
+                className="relative -mt-8 mb-4 flex size-16 items-center justify-center rounded-2xl border-4 border-card text-lg font-bold text-white shadow-sm"
+                style={{ background: org.color }}
               >
                 {org.name[0]}
               </div>

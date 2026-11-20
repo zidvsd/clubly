@@ -11,6 +11,7 @@ import {
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
@@ -31,23 +32,20 @@ export function LoginForm({
   const formRef = useRef<HTMLFormElement>(null)
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // Google redirects away on success, so only the failure path needs feedback.
   async function handleGoogleLogin() {
-    try {
-      setGoogleLoading(true)
-
-      await authClient.signIn.social({
-        provider: "google",
-        callbackURL: `${window.location.origin}/dashboard`,
-      })
-    } catch (err: any) {
-      console.error(err)
-      toast.error(`Failed to sign up ${err.message}`)
-
+    setError(null)
+    setGoogleLoading(true)
+    const { error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: `${window.location.origin}/dashboard`,
+    })
+    if (error) {
+      toast.error("Couldn't reach Google. Try again, or log in with email.")
       setGoogleLoading(false)
     }
-    setGoogleLoading(false)
-
-    toast.success("Logged in successfully.")
   }
   async function handleEmailPasswordLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -57,23 +55,24 @@ export function LoginForm({
     const email = formData.get("email") as string
     const password = formData.get("password") as string
 
+    setError(null)
+    setLoading(true)
     try {
-      setLoading(true)
-
-      const { data, error } = await authClient.signIn.email({
-        email,
-        password,
-      })
+      const { error } = await authClient.signIn.email({ email, password })
 
       if (error) {
-        console.error(error)
+        setError(
+          error.status === 401 || error.code === "INVALID_EMAIL_OR_PASSWORD"
+            ? "That email and password don't match. Check them and try again."
+            : "Couldn't log you in. Check your connection and try again."
+        )
         return
       }
-      toast.success("Logged in successfully.")
       formRef.current?.reset()
       router.push("/dashboard")
-    } catch (error) {
-      console.error(error)
+      router.refresh()
+    } catch {
+      setError("Couldn't log you in. Check your connection and try again.")
     } finally {
       setLoading(false)
     }
@@ -84,7 +83,7 @@ export function LoginForm({
       <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-xl">Welcome back</CardTitle>
-          <CardDescription>Login with your Google account</CardDescription>
+          <CardDescription>Log in to see what your orgs are up to.</CardDescription>
         </CardHeader>
         <CardContent>
           <form ref={formRef} onSubmit={handleEmailPasswordLogin}>
@@ -112,7 +111,7 @@ export function LoginForm({
                           fill="currentColor"
                         />
                       </svg>
-                      Login with Google
+                      Continue with Google
                     </>
                   )}
                 </Button>
@@ -126,31 +125,34 @@ export function LoginForm({
                   name="email"
                   id="email"
                   type="email"
-                  placeholder="m@example.com"
+                  placeholder="you@school.edu.ph"
+                  autoComplete="email"
+                  aria-invalid={!!error || undefined}
                   required
                 />
               </Field>
-              <Field>
-                <div className="flex items-center">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <a
-                    href="#"
-                    className="ml-auto text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
-                  </a>
-                </div>
-                <Input name="password" id="password" type="password" required />
+              <Field data-invalid={!!error || undefined}>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Input
+                  name="password"
+                  id="password"
+                  type="password"
+                  autoComplete="current-password"
+                  aria-invalid={!!error || undefined}
+                  aria-describedby={error ? "login-error" : undefined}
+                  required
+                />
+                {error && <FieldError id="login-error">{error}</FieldError>}
               </Field>
               <Field>
                 <Button disabled={loading || googleLoading} type="submit">
                   {loading ? (
                     <>
                       <Spinner />
-                      Logging in...
+                      Logging in…
                     </>
                   ) : (
-                    "Login"
+                    "Log in"
                   )}
                 </Button>
                 <FieldDescription className="text-center">
@@ -163,7 +165,7 @@ export function LoginForm({
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
+        By continuing, you agree to our <a href="#">Terms of Service</a>{" "}
         and <a href="#">Privacy Policy</a>.
       </FieldDescription>
     </div>

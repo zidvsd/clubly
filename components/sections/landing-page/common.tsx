@@ -1,12 +1,8 @@
 import type { ReactNode } from "react"
-import { ImageOff } from "lucide-react"
+import Logo from "@/components/ui/logo"
 
 export function LogoMark() {
-  return (
-    <span className="flex size-8 items-center justify-center rounded-xl border border-dashed border-border bg-muted text-muted-foreground">
-      <ImageOff className="size-4" />
-    </span>
-  )
+  return <Logo size={32} className="rounded-lg" />
 }
 
 export function FloatingCard({

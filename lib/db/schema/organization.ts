@@ -55,7 +55,7 @@ export const organization = pgTable(
       .notNull(),
   },
   (table) => [index("organization_ownerId_idx").on(table.ownerId)]
-)
+).enableRLS()
 
 export const organizationRelations = relations(organization, ({ one }) => ({
   owner: one(user, {

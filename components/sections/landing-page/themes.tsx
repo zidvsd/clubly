@@ -40,10 +40,7 @@ export function ThemeShowcase() {
   return (
     <section id="themes" className="section-padding mx-auto max-w-7xl px-6">
       <div className="mx-auto max-w-2xl text-center">
-        <span className="text-xs font-medium tracking-widest text-primary uppercase">
-          Themes
-        </span>
-        <h2 className="mt-3 text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
+        <h2 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
           Every organization,
           <br /> its own identity.
         </h2>
@@ -64,7 +61,7 @@ export function ThemeShowcase() {
 
 function ThemeCard({ theme }: { theme: (typeof THEMES)[number] }) {
   return (
-    <div className="group overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-shadow hover:shadow-lg">
+    <div className="group overflow-hidden rounded-3xl border border-border bg-card transition-shadow duration-200 hover:shadow-md">
       <div
         className="relative aspect-4/3 w-full p-6"
         style={{ background: theme.bg, color: theme.fg }}

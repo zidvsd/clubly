@@ -47,16 +47,19 @@ export function SignupForm({
         password,
       })
       if (error) {
-        console.error(error)
-        toast.error(`Failed to sign up ${error.message}`)
-
+        toast.error(
+          error.code === "USER_ALREADY_EXISTS"
+            ? "An account with that email already exists. Log in instead."
+            : (error.message ?? "Couldn't create your account. Try again.")
+        )
         return
       }
-      toast.success("Signed up successfully.")
+      // Sign-up starts a session, so go straight to profile setup.
       formRef.current?.reset()
-      router.push("/login")
-    } catch (error) {
-      console.error(error)
+      router.push("/onboarding")
+      router.refresh()
+    } catch {
+      toast.error("Couldn't create your account. Check your connection and try again.")
     } finally {
       setLoading(false)
     }
@@ -73,9 +76,11 @@ export function SignupForm({
           >
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Create your account</h1>
+                <h1 className="text-2xl font-semibold tracking-tight">
+                  Create your account
+                </h1>
                 <p className="text-sm text-balance text-muted-foreground">
-                  Enter your details below to create your account
+                  Join your orgs, keep up with events, never miss an announcement.
                 </p>
               </div>
 
@@ -111,7 +116,7 @@ export function SignupForm({
                   name="email"
                   id="email"
                   type="email"
-                  placeholder="m@example.com"
+                  placeholder="you@school.edu.ph"
                   autoComplete="email"
                   required
                 />
@@ -147,10 +152,10 @@ export function SignupForm({
                   {loading ? (
                     <>
                       <Spinner />
-                      Creating account...
+                      Creating account…
                     </>
                   ) : (
-                    "Create Account"
+                    "Create account"
                   )}
                 </Button>
               </Field>
@@ -193,14 +198,14 @@ export function SignupForm({
                 </Button>
               </Field>
               <FieldDescription className="text-center">
-                Already have an account? <Link href="/login">Sign in</Link>
+                Already have an account? <Link href="/login">Log in</Link>
               </FieldDescription>
             </FieldGroup>
           </form>
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
+        By continuing, you agree to our <a href="#">Terms of Service</a>{" "}
         and <a href="#">Privacy Policy</a>.
       </FieldDescription>
     </div>

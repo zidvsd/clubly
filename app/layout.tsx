@@ -1,17 +1,12 @@
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
-import { Inter, Fraunces } from "next/font/google"
+import { Inter } from "next/font/google"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "sonner"
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-})
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
 })
 
 export default function RootLayout({
@@ -26,8 +21,7 @@ export default function RootLayout({
       className={cn(
         "antialiased",
         "font-sans",
-        inter.variable,
-        fraunces.variable
+        inter.variable
       )}
     >
       <body>

@@ -26,10 +26,7 @@ export function HowItWorks() {
     <section id="how-it-works" className="section-padding bg-muted/60">
       <div className="mx-auto max-w-7xl px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-medium tracking-widest text-primary uppercase">
-            How it works
-          </span>
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
+          <h2 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
             Live in an afternoon.
           </h2>
         </div>
@@ -37,9 +34,9 @@ export function HowItWorks() {
           {STEPS.map((step) => (
             <div
               key={step.number}
-              className="relative rounded-3xl border border-border bg-card p-7 shadow-sm transition-shadow hover:shadow-lg"
+              className="relative rounded-3xl border border-border bg-card p-7"
             >
-              <div className="text-xs font-semibold tracking-widest text-primary">
+              <div className="text-data text-sm font-semibold text-primary">
                 {step.number}
               </div>
               <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground">

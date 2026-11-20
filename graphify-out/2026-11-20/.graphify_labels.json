@@ -1,0 +1,21 @@
+{
+  "3": "Feed Post Components",
+  "7": "Product & Design Docs",
+  "10": "shadcn components.json",
+  "11": "Runtime Dependencies",
+  "13": "Dev Dependencies",
+  "14": "TypeScript Config",
+  "18": "Supabase Keepalive Workflow",
+  "20": "Root Layout & Theme",
+  "23": "npm Scripts",
+  "25": "ESLint Config",
+  "26": "Slug Validation",
+  "27": "Supabase SSR Clients",
+  "28": "Drizzle Config",
+  "31": "Visual & Coding Conventions",
+  "32": "Admin Page",
+  "41": "Graphify Rules",
+  "42": "Format Utils",
+  "43": "PostCSS Config",
+  "44": "Auth Client"
+}

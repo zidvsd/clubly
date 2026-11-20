@@ -22,6 +22,34 @@
       "when": 1791020497714,
       "tag": "0002_optimize_query_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795166495827,
+      "tag": "0003_schema_drift_and_join_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795166522424,
+      "tag": "0004_lock_down_data_api",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795168962322,
+      "tag": "0005_event_rsvp",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795169741819,
+      "tag": "0006_declare_rls",
+      "breakpoints": true
     }
   ]
 }

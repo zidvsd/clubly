@@ -1,44 +1,30 @@
-import { ArrowUpRightIcon, Megaphone } from "lucide-react"
+import { Megaphone } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import Link from "next/link"
+
+/** Quiet secondary state: announcements follow from memberships, so no CTA here. */
 export function EmptyAnnouncement() {
   return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
+    <Empty className="items-start border border-dashed p-5 text-left md:p-5">
+      <EmptyHeader className="max-w-none flex-row items-center gap-3 text-left">
+        <EmptyMedia variant="icon" className="mb-0 bg-accent text-primary">
           <Megaphone />
         </EmptyMedia>
-        <EmptyTitle>No Announcements Yet</EmptyTitle>
-        <EmptyDescription>
-          No announcements to keep track of yet. Get started by joining your
-          first organization.
-        </EmptyDescription>
+        <div className="flex flex-col gap-0.5">
+          <EmptyTitle className="text-sm font-medium">
+            No announcements yet
+          </EmptyTitle>
+          <EmptyDescription className="text-sm">
+            Updates from your organizations will show up here.
+          </EmptyDescription>
+        </div>
       </EmptyHeader>
-      <EmptyContent className="flex-row justify-center gap-2">
-        <Link href={"/discover?tab=announcements"}>
-          <Button>Find Announcements</Button>
-        </Link>
-      </EmptyContent>
-      <Button
-        variant="link"
-        className="text-muted-foreground"
-        size="sm"
-        nativeButton={false}
-        render={
-          <a href="#">
-            Learn More <ArrowUpRightIcon />
-          </a>
-        }
-      />
     </Empty>
   )
 }

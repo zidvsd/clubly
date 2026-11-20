@@ -5,28 +5,40 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Clubly brand tokens
-  Palette: Indigo (primary) / Violet (gradient partner) / Sunbeam (pop accent)
-           Sky (secondary accent) / Charcoal (ink) / Mist (soft surface)
-  Type:    Fraunces (display serif, headings only) + Geist Sans (UI/body) + Geist Mono (data)
-  Load Fraunces + Geist via next/font in the root layout and expose them as
-  --font-fraunces / --font-geist-sans / --font-geist-mono CSS variables on <html>/<body>.
+  Waddlr design tokens
+  ─────────────────────
+  Every color here is drawn from the penguin mark (public/icons/waddlr-icon.svg):
+
+    Indigo  — the tile. Primary actions, current selection, links, focus.
+    Sunbeam — the beak. The one warm accent: events, admin role, "new".
+              Use `sunbeam` for fills, `sunbeam-ink` for text/icons on light.
+    Ink     — the body. Neutrals are tinted toward indigo (hue 278) so
+              surfaces never drift between cool and dead-gray.
+
+  Type: Inter for everything (UI, headings, data). Hierarchy comes from
+  size and weight, never from gradient text or a second display face.
+
+  Rules of thumb
+  - Indigo is for things you can act on or that are selected. Not decoration.
+  - Sunbeam appears at most once or twice per view.
+  - No gradients on text, buttons, or borders. Solid color, real shadows.
 */
 
 @theme inline {
-  /* Typography roles */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand colors -> generates bg-sunbeam, text-violet, border-sky, ring-mist, etc. */
+  /* Brand accent → bg-sunbeam, text-sunbeam-ink, etc. */
   --color-sunbeam: var(--sunbeam);
   --color-sunbeam-foreground: var(--sunbeam-foreground);
-  --color-violet: var(--violet);
-  --color-violet-foreground: var(--violet-foreground);
-  --color-sky: var(--sky);
-  --color-sky-foreground: var(--sky-foreground);
-  --color-mist: var(--mist);
-  --color-mist-foreground: var(--mist-foreground);
-  --color-charcoal: var(--charcoal);
+  --color-sunbeam-ink: var(--sunbeam-ink);
+
+  /* Status vocabulary → bg-success/10 text-success, etc. */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -45,6 +57,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -60,7 +73,13 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
 
-  /* Slightly softer, friendlier radius scale than default shadcn — reads warmer, fits Pico */
+  /* Elevation: ink-tinted, offset, soft. Overrides Tailwind's shadow-* scale. */
+  --shadow-xs: 0 1px 2px var(--shadow-color);
+  --shadow-sm: 0 1px 2px var(--shadow-color), 0 2px 6px var(--shadow-color);
+  --shadow-md: 0 2px 4px var(--shadow-color), 0 8px 20px var(--shadow-color);
+  --shadow-lg: 0 4px 8px var(--shadow-color), 0 16px 40px var(--shadow-color);
+  --shadow-xl: 0 8px 16px var(--shadow-color), 0 24px 64px var(--shadow-color);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -68,153 +87,125 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Motion: product UI moves fast and settles softly. */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.227 0.004 286.092);
-  /* Charcoal #1C1C1E */
+  /* Neutrals — indigo-tinted ink ramp */
+  --background: oklch(0.995 0.002 278);
+  --foreground: oklch(0.22 0.022 278);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.227 0.004 286.092);
+  --card-foreground: oklch(0.22 0.022 278);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.227 0.004 286.092);
+  --popover-foreground: oklch(0.22 0.022 278);
 
-  --primary: oklch(0.457 0.215 277.023);
-  /* Indigo #4338CA */
+  --muted: oklch(0.965 0.005 278);
+  --muted-foreground: oklch(0.5 0.018 278);
+  --secondary: oklch(0.965 0.005 278);
+  --secondary-foreground: oklch(0.22 0.022 278);
+  /* Hover/selected wash — a whisper of indigo, not gray */
+  --accent: oklch(0.955 0.014 278);
+  --accent-foreground: oklch(0.3 0.08 278);
+
+  --border: oklch(0.915 0.007 278);
+  --input: oklch(0.88 0.009 278);
+
+  /* Indigo — the tile in the logo */
+  --primary: oklch(0.46 0.18 278);
   --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0.62 0.16 278);
 
-  --secondary: oklch(0.971 0.003 286.35);
-  /* Mist #F5F5F7 */
-  --secondary-foreground: oklch(0.227 0.004 286.092);
+  /* Sunbeam — the beak */
+  --sunbeam: oklch(0.82 0.15 80);
+  --sunbeam-foreground: oklch(0.22 0.022 278);
+  --sunbeam-ink: oklch(0.5 0.11 70);
 
-  --muted: oklch(0.971 0.003 286.35);
-  --muted-foreground: oklch(0.529 0.008 286.133);
+  /* Status */
+  --destructive: oklch(0.55 0.21 27);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.52 0.13 155);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.82 0.15 80);
+  --warning-foreground: oklch(0.22 0.022 278);
+  --info: oklch(0.46 0.18 278);
+  --info-foreground: oklch(1 0 0);
 
-  --accent: oklch(0.971 0.003 286.35);
-  --accent-foreground: oklch(0.227 0.004 286.092);
-
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.003 286.347);
-  --input: oklch(0.922 0.003 286.347);
-  --ring: oklch(0.68 0.158 276.935);
-  /* Indigo-400, brand-tinted focus ring */
-
-  /* Brand accent colors, available for chips/badges/illustration accents */
-  --sunbeam: oklch(0.83 0.161 80.287);
-  /* #FDBA2D */
-  --sunbeam-foreground: oklch(0.227 0.004 286.092);
-  --violet: oklch(0.627 0.233 303.9);
-  /* #A855F7 */
-  --violet-foreground: oklch(1 0 0);
-  --sky: oklch(0.754 0.139 232.661);
-  /* #38BDF8 */
-  --sky-foreground: oklch(0.227 0.004 286.092);
-  --mist: oklch(0.971 0.003 286.35);
-  /* #F5F5F7 */
-  --mist-foreground: oklch(0.227 0.004 286.092);
-  --charcoal: oklch(0.227 0.004 286.092);
-  /* #1C1C1E */
-
-  /* Analytics charts cycle through the full brand palette */
-  --chart-1: oklch(0.457 0.215 277.023);
-  /* Indigo */
-  --chart-2: oklch(0.627 0.233 303.9);
-  /* Violet */
-  --chart-3: oklch(0.754 0.139 232.661);
-  /* Sky */
-  --chart-4: oklch(0.83 0.161 80.287);
-  /* Sunbeam */
-  --chart-5: oklch(0.68 0.158 276.935);
-  /* Indigo-400 */
+  /* Charts — indigo, beak, then quiet supporting hues */
+  --chart-1: oklch(0.46 0.18 278);
+  --chart-2: oklch(0.78 0.15 80);
+  --chart-3: oklch(0.62 0.11 190);
+  --chart-4: oklch(0.65 0.16 30);
+  --chart-5: oklch(0.7 0.08 278);
 
   --radius: 0.75rem;
+  --shadow-color: oklch(0.22 0.04 278 / 0.06);
 
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.227 0.004 286.092);
-  --sidebar-primary: oklch(0.457 0.215 277.023);
+  /* Sidebar sits one step off the content surface */
+  --sidebar: oklch(0.982 0.004 278);
+  --sidebar-foreground: oklch(0.22 0.022 278);
+  --sidebar-primary: oklch(0.46 0.18 278);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.971 0.003 286.35);
-  --sidebar-accent-foreground: oklch(0.227 0.004 286.092);
-  --sidebar-border: oklch(0.922 0.003 286.347);
-  --sidebar-ring: oklch(0.68 0.158 276.935);
-
-  /* Hero/CTA gradient — use sparingly, never on body copy or dense data */
-  --gradient-brand: linear-gradient(
-    135deg,
-    oklch(0.457 0.215 277.023) 0%,
-    oklch(0.627 0.233 303.9) 100%
-  );
-  --gradient-brand-soft: linear-gradient(
-    135deg,
-    oklch(0.962 0.018 272.314) 0%,
-    oklch(0.95 0.03 303.9) 100%
-  );
+  --sidebar-accent: oklch(0.945 0.014 278);
+  --sidebar-accent-foreground: oklch(0.22 0.022 278);
+  --sidebar-border: oklch(0.915 0.007 278);
+  --sidebar-ring: oklch(0.62 0.16 278);
 }
 
 .dark {
-  --background: oklch(0.227 0.004 286.092);
-  /* Charcoal */
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.27 0.007 285.898);
-  /* slightly lighter than bg, Apple-style elevation */
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.27 0.007 285.898);
-  --popover-foreground: oklch(0.985 0 0);
+  --background: oklch(0.19 0.014 278);
+  --foreground: oklch(0.97 0.004 278);
+  --card: oklch(0.225 0.016 278);
+  --card-foreground: oklch(0.97 0.004 278);
+  --popover: oklch(0.25 0.018 278);
+  --popover-foreground: oklch(0.97 0.004 278);
 
-  --primary: oklch(0.585 0.204 277.117);
-  /* Indigo-500, lifted for contrast on dark bg */
-  --primary-foreground: oklch(1 0 0);
+  --muted: oklch(0.26 0.016 278);
+  --muted-foreground: oklch(0.72 0.016 278);
+  --secondary: oklch(0.27 0.016 278);
+  --secondary-foreground: oklch(0.97 0.004 278);
+  --accent: oklch(0.29 0.04 278);
+  --accent-foreground: oklch(0.94 0.02 278);
 
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
+  --border: oklch(0.97 0.01 278 / 9%);
+  --input: oklch(0.97 0.01 278 / 14%);
 
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.711 0.007 286.216);
+  /* Lifted indigo with ink text — white on mid-indigo fails contrast here */
+  --primary: oklch(0.7 0.14 278);
+  --primary-foreground: oklch(0.19 0.03 278);
+  --ring: oklch(0.7 0.14 278);
 
-  --accent: oklch(0.32 0.03 286);
-  --accent-foreground: oklch(0.985 0 0);
+  --sunbeam: oklch(0.82 0.15 80);
+  --sunbeam-foreground: oklch(0.19 0.03 278);
+  --sunbeam-ink: oklch(0.82 0.14 80);
 
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.68 0.158 276.935);
+  --destructive: oklch(0.7 0.19 22);
+  --destructive-foreground: oklch(0.19 0.03 278);
+  --success: oklch(0.75 0.14 155);
+  --success-foreground: oklch(0.19 0.03 278);
+  --warning: oklch(0.82 0.15 80);
+  --warning-foreground: oklch(0.19 0.03 278);
+  --info: oklch(0.7 0.14 278);
+  --info-foreground: oklch(0.19 0.03 278);
 
-  --sunbeam: oklch(0.83 0.161 80.287);
-  --sunbeam-foreground: oklch(0.227 0.004 286.092);
-  --violet: oklch(0.722 0.177 305.504);
-  /* Violet-400, lifted for dark bg */
-  --violet-foreground: oklch(0.227 0.004 286.092);
-  --sky: oklch(0.754 0.139 232.661);
-  --sky-foreground: oklch(0.227 0.004 286.092);
-  --mist: oklch(0.27 0.007 285.898);
-  --mist-foreground: oklch(0.985 0 0);
-  --charcoal: oklch(0.985 0 0);
+  --chart-1: oklch(0.7 0.14 278);
+  --chart-2: oklch(0.82 0.15 80);
+  --chart-3: oklch(0.72 0.1 190);
+  --chart-4: oklch(0.72 0.15 30);
+  --chart-5: oklch(0.55 0.08 278);
 
-  --chart-1: oklch(0.585 0.204 277.117);
-  --chart-2: oklch(0.722 0.177 305.504);
-  --chart-3: oklch(0.754 0.139 232.661);
-  --chart-4: oklch(0.83 0.161 80.287);
-  --chart-5: oklch(0.68 0.158 276.935);
+  --shadow-color: oklch(0.08 0.02 278 / 0.35);
 
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.585 0.204 277.117);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.68 0.158 276.935);
-
-  --gradient-brand: linear-gradient(
-    135deg,
-    oklch(0.585 0.204 277.117) 0%,
-    oklch(0.722 0.177 305.504) 100%
-  );
-  --gradient-brand-soft: linear-gradient(
-    135deg,
-    oklch(0.32 0.06 277) 0%,
-    oklch(0.32 0.07 303.9) 100%
-  );
+  --sidebar: oklch(0.205 0.015 278);
+  --sidebar-foreground: oklch(0.97 0.004 278);
+  --sidebar-primary: oklch(0.7 0.14 278);
+  --sidebar-primary-foreground: oklch(0.19 0.03 278);
+  --sidebar-accent: oklch(0.27 0.03 278);
+  --sidebar-accent-foreground: oklch(0.97 0.004 278);
+  --sidebar-border: oklch(0.97 0.01 278 / 9%);
+  --sidebar-ring: oklch(0.7 0.14 278);
 }
 
 @layer base {
@@ -222,21 +213,64 @@
     @apply border-border outline-ring/50;
   }
 
-  body {
-    @apply bg-background font-sans text-foreground;
-  }
-
   html {
     @apply font-sans;
+    /* Inter's open digits and single-storey a: friendlier, less corporate */
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    color-scheme: light;
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+    scrollbar-color: var(--input) transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  ::selection {
+    background-color: oklch(from var(--primary) l c h / 0.22);
+    color: inherit;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: from-font;
+  }
+
+  /* Numbers that get compared — counts, dates, times — should line up */
+  time,
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-/*
-  Essential helpers for the Wix x Apple direction:
-  generous section rhythm, a restrained brand gradient, an Apple-style
-  elevated card, and a soft-focus ring — reach for these instead of
-  reinventing them per component.
-*/
 @layer utilities {
   .container {
     margin-inline: auto;
@@ -254,7 +288,7 @@
     }
   }
 
-  /* Generous, responsive vertical rhythm for landing/marketing sections */
+  /* Vertical rhythm for marketing sections only — app pages use fixed spacing */
   .section-padding {
     padding-block: clamp(4rem, 8vw, 8rem);
   }
@@ -263,51 +297,22 @@
     padding-block: clamp(2.5rem, 5vw, 5rem);
   }
 
-  /* Brand gradient — hero backgrounds, CTA panels, feature card headers only */
-  .bg-gradient-brand {
-    background-image: var(--gradient-brand);
-  }
-
-  .bg-gradient-brand-soft {
-    background-image: var(--gradient-brand-soft);
-  }
-
-  /* Gradient text for hero headlines — pair with font-heading, use sparingly */
-  .text-gradient-brand {
-    background-image: var(--gradient-brand);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-  }
-
-  /* Apple-style elevated surface: quiet shadow, no border, sits above the page */
+  /* Raised surface: real offset shadow, no border */
   .surface-card {
-    @apply rounded-2xl bg-card text-card-foreground;
-    box-shadow:
-      0 1px 2px oklch(0 0 0 / 0.04),
-      0 8px 24px oklch(0 0 0 / 0.06);
+    @apply rounded-2xl bg-card text-card-foreground shadow-md;
   }
 
-  /* Frosted sticky nav / header, Apple-style */
+  /* Sticky header that content scrolls under — the one place blur is earned */
   .surface-glass {
-    background-color: oklch(from var(--background) l c h / 0.72);
-    backdrop-filter: blur(16px) saturate(1.4);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    background-color: oklch(from var(--background) l c h / 0.8);
+    backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
   }
 
-  /* Sunbeam pop — notification dots, "new" badges, Pico accents. Use once per view. */
-  .badge-sunbeam {
-    @apply rounded-full bg-sunbeam text-sunbeam-foreground;
-  }
-
-  /* Consistent, brand-tinted keyboard focus state */
-  .focus-ring {
-    @apply ring-2 ring-ring ring-offset-2 ring-offset-background outline-none;
-  }
-
-  /* Data/utility text — timestamps, certificate codes, attendance counts */
+  /* Counts, timestamps, codes */
   .text-data {
-    @apply font-mono tabular-nums;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
   }
 }
 

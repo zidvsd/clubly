@@ -1,4 +1,11 @@
-import { index, pgEnum, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core"
+import {
+  index,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core"
 import { user } from "./auth"
 import { event } from "./event"
 
@@ -26,4 +33,4 @@ export const eventRsvp = pgTable(
     // "what am I going to" lookups
     index("event_rsvp_user_id_idx").on(table.userId),
   ]
-)
+).enableRLS()

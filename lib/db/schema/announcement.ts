@@ -30,5 +30,7 @@ export const announcement = pgTable(
       table.organizationId,
       table.createdAt
     ),
+    index("announcement_event_id_idx").on(table.eventId),
+    index("announcement_created_by_idx").on(table.createdBy),
   ]
-)
+).enableRLS()

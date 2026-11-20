@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"name": "waddlr",
+			"path": "../../../../.."
+		},
+		{
+			"name": ".claude",
+			"path": "../../../../../../portfolio-v2/.claude"
+		}
+	],
+	"settings": {}
+}

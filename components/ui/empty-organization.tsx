@@ -1,4 +1,5 @@
-import { ArrowUpRightIcon, Building2 } from "lucide-react"
+import Link from "next/link"
+import { Building2, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -9,38 +10,34 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import Link from "next/link"
+
+/** First-run state: the one place a new member is told what to do next. */
 export function EmptyOrganization() {
   return (
-    <Empty>
+    <Empty className="border border-dashed bg-card">
       <EmptyHeader>
-        <EmptyMedia variant="icon">
+        <EmptyMedia variant="icon" className="bg-accent text-primary">
           <Building2 />
         </EmptyMedia>
-        <EmptyTitle>No Organization Yet</EmptyTitle>
+        <EmptyTitle>Join your first organization</EmptyTitle>
         <EmptyDescription>
-          You haven&apos;t created any projects yet. Get started by join your
-          first org.
+          Find your org on Waddlr to get its events and announcements here. If
+          it isn&apos;t listed yet, you can set it up yourself.
         </EmptyDescription>
       </EmptyHeader>
-      <EmptyContent className="flex-row justify-center gap-2">
-        <Link href={"/discover?tab=orgs"}>
-          <Button>Find Orgs</Button>
-        </Link>
-
-        <Button variant="outline">Create Org</Button>
+      <EmptyContent className="flex-row flex-wrap justify-center gap-2">
+        <Button nativeButton={false} render={<Link href="/discover?tab=orgs" />}>
+          Browse organizations
+        </Button>
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<Link href="/org/new" />}
+        >
+          <Plus data-icon="inline-start" />
+          Create an organization
+        </Button>
       </EmptyContent>
-      <Button
-        variant="link"
-        className="text-muted-foreground"
-        size="sm"
-        nativeButton={false}
-        render={
-          <a href="#">
-            Learn More <ArrowUpRightIcon />
-          </a>
-        }
-      />
     </Empty>
   )
 }

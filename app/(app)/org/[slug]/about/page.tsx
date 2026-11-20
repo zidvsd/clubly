@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/skeletons/page-skeleton"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import {
@@ -19,7 +21,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { format } from "date-fns"
 
 import { initials } from "@/lib/utils"
-import { getOrganizationBySlug } from "@/lib/queries"
+import { getOrganizationBySlug, getViewerRole } from "@/lib/queries"
+import { getCurrentUser } from "@/lib/auth/get-session"
+import { canViewOrgContent } from "@/lib/permission"
 import {
   getOrgLeadership,
   getOrgStats,
@@ -106,7 +110,7 @@ function leadershipSummary(leaders: OrgPerson[]) {
     .join(". ")
 }
 
-export default async function AboutPage({
+async function AboutPageContent({
   params,
 }: {
   params: Promise<{ slug: string }>
@@ -115,8 +119,12 @@ export default async function AboutPage({
   const org = await getOrganizationBySlug(slug)
   if (!org) notFound()
 
+  const user = await getCurrentUser()
+  const role = await getViewerRole(org.id, user?.id)
+  const canSeeMembers = canViewOrgContent(org.visibility, role)
+
   const [leaders, stats] = await Promise.all([
-    getOrgLeadership(org.id),
+    canSeeMembers ? getOrgLeadership(org.id) : Promise.resolve<OrgPerson[]>([]),
     getOrgStats(org.id),
   ])
 
@@ -213,5 +221,14 @@ export default async function AboutPage({
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+// Session read happens inside the boundary so tab navigation stays instant.
+export default function AboutPage(props: React.ComponentProps<typeof AboutPageContent>) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <AboutPageContent {...props} />
+    </Suspense>
   )
 }

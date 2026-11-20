@@ -52,5 +52,6 @@ export const event = pgTable(
       table.status,
       table.createdAt
     ),
+    index("event_created_by_idx").on(table.createdBy),
   ]
-)
+).enableRLS()
